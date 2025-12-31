@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Happy Birthday Ananya!</title>
+    <style>
+        :root {
+            --bg-color: #0a0a0c;
+            --card-bg: rgba(25, 25, 30, 0.8);
+            --accent: #d4af37;
+            --text-main: #ffffff;
+            --text-dim: #a0a0a0;
+            --candle-flame: #ffcc00;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Roboto, sans-serif; }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            overflow: hidden;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+        }
+
+        /* Slide Management */
+        .slide {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            transition: transform 0.8s cubic-bezier(0.65, 0, 0.35, 1), opacity 0.5s;
+            padding: 20px;
+            text-align: center;
+        }
+
+        .hidden { opacity: 0; pointer-events: none; transform: translateY(50px); }
+
+        /* Slide 1: Stats & Cake */
+        .stats-container {
+            margin-bottom: 40px;
+            background: var(--card-bg);
+            padding: 20px 40px;
+            border-radius: 20px;
+            border: 1px solid rgba(212, 175, 55, 0.2);
+            backdrop-filter: blur(10px);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+        }
+
+        .stats-container h2 { font-weight: 300; color: var(--accent); margin-bottom: 10px; }
+        .days-count { font-size: 2.5rem; font-weight: 800; letter-spacing: 2px; }
+
+        /* The Cake */
+        .cake-container { position: relative; cursor: pointer; }
+        
+        .cake {
+            width: 200px;
+            height: 120px;
+            background: #4a2c2a;
+            border-radius: 10px 10px 0 0;
+            position: relative;
+            box-shadow: inset 0 -10px 0 rgba(0,0,0,0.2);
+        }
+
+        .icing {
+            width: 210px;
+            height: 40px;
+            background: #f0e6d2;
+            border-radius: 20px;
+            position: absolute;
+            top: -10px;
+            left: -5px;
+        }
+
+        .candle {
+            width: 12px;
+            height: 40px;
+            background: repeating-linear-gradient(45deg, #eee, #eee 5px, var(--accent) 5px, var(--accent) 10px);
+            position: absolute;
+            top: -50px;
+            left: 50%;
+            transform: translateX(-50%);
+            border-radius: 3px;
+        }
+
+        .flame {
+            width: 15px;
+            height: 25px;
+            background: var(--candle-flame);
+            border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+            position: absolute;
+            top: -28px;
+            left: -1.5px;
+            box-shadow: 0 0 20px var(--candle-flame);
+            animation: flicker 0.6s infinite alternate;
+        }
+
+        @keyframes flicker {
+            0% { transform: scale(1) rotate(-2deg); opacity: 0.8; }
+            100% { transform: scale(1.1) rotate(2deg); opacity: 1; }
+        }
+
+        .instruction {
+            margin-top: 30px;
+            color: var(--text-dim);
+            font-style: italic;
+            animation: pulse 2s infinite;
+        }
+
+        /* Slide 2: Message */
+        .message-card {
+            max-width: 500px;
+            padding: 50px;
+            background: linear-gradient(145deg, #1a1a1e, #0a0a0c);
+            border-radius: 30px;
+            border: 2px solid var(--accent);
+            box-shadow: 0 0 50px rgba(212, 175, 55, 0.1);
+        }
+
+        .message-card h1 {
+            font-size: 3rem;
+            margin-bottom: 20px;
+            background: linear-gradient(to right, #d4af37, #f7e7ce);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .special-text { font-size: 1.5rem; line-height: 1.6; color: #eee; }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 0.5; }
+            50% { opacity: 1; }
+        }
+
+        /* Confetti Canvas */
+        #confetti {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            pointer-events: none;
+            z-index: 100;
+        }
+    </style>
+</head>
+<body>
+
+    <canvas id="confetti"></canvas>
+
+    <section id="slide1" class="slide">
+        <div class="stats-container">
+            <h2>Journey of Ananya</h2>
+            <div class="days-count" id="dayCounter">Calculating...</div>
+            <p style="color: var(--text-dim); margin-top: 5px;">Days lived until Jan 6, 2026</p>
+        </div>
+
+        <div class="cake-container" onclick="blowCandle()">
+            <div class="candle">
+                <div class="flame" id="flame"></div>
+            </div>
+            <div class="cake">
+                <div class="icing"></div>
+            </div>
+        </div>
+
+        <p class="instruction">Tap the candle to blow it out & make a wish!</p>
+    </section>
+
+    <section id="slide2" class="slide hidden">
+        <div class="message-card">
+            <h1>Happy Birthday!</h1>
+            <p class="special-text">" Happy Birthday Ladli aap toh boht hi zada kyute hoonn "</p>
+            <p style="margin-top: 30px; color: var(--accent);">✨ Stay Blessed, Ananya ✨</p>
+        </div>
+    </section>
+
+    <script>
+        // 1. Calculate Days
+        function calculateDays() {
+            const birthDate = new Date('2010-01-06');
+            const targetDate = new Date('2026-01-06');
+            const diffTime = Math.abs(targetDate - birthDate);
+            const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+            document.getElementById('dayCounter').innerText = diffDays.toLocaleString() + " Days";
+        }
+
+        // 2. Blow Candle Action
+        function blowCandle() {
+            const flame = document.getElementById('flame');
+            flame.style.display = 'none';
+            
+            setTimeout(() => {
+                document.getElementById('slide1').classList.add('hidden');
+                document.getElementById('slide2').classList.remove('hidden');
+                startConfetti();
+            }, 800);
+        }
+
+        // 3. Simple Confetti Effect
+        const canvas = document.getElementById('confetti');
+        const ctx = canvas.getContext('2d');
+        let particles = [];
+
+        function startConfetti() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+            for(let i=0; i<100; i++) {
+                particles.push({
+                    x: Math.random() * canvas.width,
+                    y: Math.random() * canvas.height - canvas.height,
+                    size: Math.random() * 8 + 4,
+                    color: i % 2 === 0 ? '#d4af37' : '#ffffff',
+                    vel: Math.random() * 3 + 2
+                });
+            }
+            animateConfetti();
+        }
+
+        function animateConfetti() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            particles.forEach(p => {
+                p.y += p.vel;
+                ctx.fillStyle = p.color;
+                ctx.fillRect(p.x, p.y, p.size, p.size);
+                if(p.y > canvas.height) p.y = -10;
+            });
+            requestAnimationFrame(animateConfetti);
+        }
+
+        // Initialize
+        calculateDays();
+    </script>
+</body>
+</html>
